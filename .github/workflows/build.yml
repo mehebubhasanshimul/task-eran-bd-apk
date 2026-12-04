@@ -70,7 +70,7 @@ jobs:
           fi
 
           chmod +x gradlew
-          ./gradlew :app:assembleDebug --no-daemon
+          ./gradlew :app:assembleDebug --no-daemon --no-configuration-cache
 
           find app/build/outputs/apk/debug -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/dist/" \;
           ls -lh "$GITHUB_WORKSPACE/dist/"
