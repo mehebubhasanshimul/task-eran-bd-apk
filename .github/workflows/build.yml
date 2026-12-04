@@ -1,0 +1,83 @@
+name: Build Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Android SDK
+        id: setup_sdk
+        continue-on-error: true
+        uses: android-actions/setup-android@v3
+        with:
+          packages: |
+            platform-tools
+            build-tools;34.0.0
+            platforms;android-34
+
+      - name: Ensure Android SDK environment fallback
+        if: steps.setup_sdk.outcome == 'failure'
+        run: |
+          echo "Using preinstalled Android SDK environment..."
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "$SDK_DIR/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" --licenses >/dev/null 2>&1 || true
+
+      - name: Extract ZIP if present
+        run: |
+          set -e
+          rm -rf work_dir dist
+          mkdir -p work_dir dist
+          ZIP_FILE=$(find . -maxdepth 2 -name "*.zip" | head -n 1)
+          if [ -n "$ZIP_FILE" ]; then
+            echo "Extracting ZIP: $ZIP_FILE"
+            unzip -q -o "$ZIP_FILE" -d work_dir
+          else
+            echo "No ZIP found, copying repository files."
+            tar --exclude='./.git' --exclude='./work_dir' --exclude='./dist' -cf - . | tar -xf - -C work_dir
+          fi
+
+      - name: Build Debug APK
+        run: |
+          set -e
+          GRADLEW_PATH=$(find work_dir -name "gradlew" -type f | head -n 1)
+          if [ -z "$GRADLEW_PATH" ]; then
+            echo "Error: gradlew not found!"
+            exit 1
+          fi
+          PROJECT_ROOT=$(dirname "$GRADLEW_PATH")
+          echo "Using project root: $PROJECT_ROOT"
+          cd "$PROJECT_ROOT"
+
+          if [ ! -f debug.keystore ] && [ -f debug.keystore.base64 ]; then
+            base64 -d debug.keystore.base64 > debug.keystore
+          fi
+
+          chmod +x gradlew
+          ./gradlew :app:assembleDebug --no-daemon
+
+          find app/build/outputs/apk/debug -name "*.apk" -exec cp {} "$GITHUB_WORKSPACE/dist/" \;
+          ls -lh "$GITHUB_WORKSPACE/dist/"
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: TaskEarningBD-debug-apk
+          path: dist/*.apk
+          if-no-files-found: error
