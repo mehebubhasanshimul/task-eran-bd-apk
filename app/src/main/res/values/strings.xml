@@ -1,0 +1,58 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Task Earning BD</string>
+    <string name="brand_title">TASK EARNING BD</string>
+    <string name="brand_subtitle">POWERED BY CYBER TEAM HELP</string>
+    <string name="developer_credit">MEHEBUB HASAN SHIMUL</string>
+    <string name="backend_base_url">https://task-eran-bd-backend.vercel.app/</string>
+
+    <!-- Navigation -->
+    <string name="nav_home">Home</string>
+    <string name="nav_tasks">Tasks</string>
+    <string name="nav_wallet">Wallet</string>
+    <string name="nav_profile">Profile</string>
+
+    <!-- Auth -->
+    <string name="auth_login_title">SYSTEM ACCESS</string>
+    <string name="auth_register_title">OPERATOR REGISTRATION</string>
+    <string name="auth_email_label">Email Address</string>
+    <string name="auth_password_label">Password</string>
+    <string name="auth_name_label">Full Name</string>
+    <string name="auth_phone_label">Phone Number (01XXXXXXXXX)</string>
+    <string name="auth_sign_in">AUTHENTICATE</string>
+    <string name="auth_register">CREATE OPERATOR ID</string>
+    <string name="auth_switch_to_register">New operator? Initialize account</string>
+    <string name="auth_switch_to_login">Already registered? Sign in</string>
+    <string name="auth_google_button">CONTINUE WITH GOOGLE</string>
+    <string name="auth_google_divider">— অথবা —</string>
+
+    <!-- Home -->
+    <string name="home_balance_label">AVAILABLE BALANCE</string>
+    <string name="home_points_label">CYBER POINTS</string>
+    <string name="home_completed_label">COMPLETED</string>
+    <string name="home_pending_label">PENDING</string>
+    <string name="home_live_status">LIVE BACKEND SYNC</string>
+    <string name="home_quick_actions">OPERATIONS CONSOLE</string>
+
+    <!-- Tasks -->
+    <string name="tasks_title">ACTIVE MISSIONS &amp; ADS</string>
+    <string name="tasks_rewarded_title">WATCH AD &amp; EARN</string>
+    <string name="tasks_start_action">INITIATE</string>
+    <string name="tasks_claim_action">VERIFY &amp; CLAIM</string>
+    <string name="tasks_empty">No active missions available right now. Tap refresh to sync with server.</string>
+
+    <!-- Wallet -->
+    <string name="wallet_title">CYBER WALLET</string>
+    <string name="wallet_withdraw_title">MANUAL WITHDRAWAL</string>
+    <string name="wallet_method_bkash">bKash</string>
+    <string name="wallet_method_nagad">Nagad</string>
+    <string name="wallet_amount_label">Amount (BDT)</string>
+    <string name="wallet_number_label">Wallet Number (01XXXXXXXXX)</string>
+    <string name="wallet_submit_withdraw">DISPATCH WITHDRAWAL</string>
+    <string name="wallet_history_title">WITHDRAWAL LEDGER</string>
+
+    <!-- Profile -->
+    <string name="profile_title">OPERATOR PROFILE</string>
+    <string name="profile_device_telemetry">DEVICE SECURITY TELEMETRY</string>
+    <string name="profile_sign_out">TERMINATE SESSION</string>
+</resources>

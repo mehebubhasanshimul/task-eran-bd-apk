@@ -1,0 +1,6 @@
+{
+  "name": "Task Earning BD",
+  "description": "TASK EARNING BD (Powered by Cyber Team Help) — Futuristic task & ad earning platform with live backend sync, bKash & Nagad withdrawals, and security device alerts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
