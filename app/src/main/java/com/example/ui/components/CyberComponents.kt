@@ -48,19 +48,20 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ui.theme.CyanDim
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.OrbitronFontFamily
-import com.example.ui.theme.SlateDeep
-import com.example.ui.theme.SlateSurface
 import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
@@ -70,6 +71,7 @@ fun CyberBackgroundCanvas(
     modifier: Modifier = Modifier,
     content: @Composable () -> Unit,
 ) {
+    val appColors = LocalAppColors.current
     val infiniteTransition = rememberInfiniteTransition(label = "cyber_bg")
     val scanProgress by infiniteTransition.animateFloat(
         initialValue = 0f,
@@ -93,7 +95,7 @@ fun CyberBackgroundCanvas(
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(ObsidianVoid)
+            .background(appColors.background)
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
             val w = size.width
@@ -184,6 +186,7 @@ fun CyberGlassCard(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val shape = RoundedCornerShape(cornerRadius)
+    val appColors = LocalAppColors.current
     val borderBrush = Brush.linearGradient(
         colors = listOf(
             glowAccent.copy(alpha = 0.55f),
@@ -193,8 +196,8 @@ fun CyberGlassCard(
     )
     val bgBrush = Brush.verticalGradient(
         colors = listOf(
-            SlateSurface.copy(alpha = 0.86f),
-            SlateDeep.copy(alpha = 0.92f),
+            appColors.cardTop.copy(alpha = 0.86f),
+            appColors.cardBottom.copy(alpha = 0.92f),
         )
     )
 
@@ -267,6 +270,7 @@ fun ShimmeringCyberTitle(
     modifier: Modifier = Modifier,
     fontSizeSp: Int = 20,
 ) {
+    val appColors = LocalAppColors.current
     val infinite = rememberInfiniteTransition(label = "title_shimmer")
     val shift by infinite.animateFloat(
         initialValue = 0f,
@@ -278,8 +282,15 @@ fun ShimmeringCyberTitle(
         label = "shimmer_shift",
     )
 
+    // White shimmer is invisible on a white (light) background, so the light
+    // gradient uses deep cyans/blues instead.
+    val gradientColors = if (appColors.isLight) {
+        listOf(CyanDim, ElectricBlue, NeonCyan, ElectricBlue)
+    } else {
+        listOf(NeonCyan, Color.White, ElectricBlue, NeonCyan)
+    }
     val brush = Brush.linearGradient(
-        colors = listOf(NeonCyan, Color.White, ElectricBlue, NeonCyan),
+        colors = gradientColors,
         start = Offset(shift - 200f, 0f),
         end = Offset(shift + 200f, 80f),
     )
@@ -347,7 +358,7 @@ fun CyberActionButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = accentColor,
             contentColor = ObsidianVoid,
-            disabledContainerColor = SlateSurface,
+            disabledContainerColor = LocalAppColors.current.cardBottom,
             disabledContentColor = Color.Gray,
         ),
         elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
@@ -410,4 +421,56 @@ fun TaskProgressRing(
             )
         }
     }
+}
+
+/**
+ * Animated coloring text: a cyan → emerald → blue gradient brush slides
+ * across the text forever (one shared infiniteTransition, cheap on battery).
+ * Used for the "TASK EARNING BD" title and the balance amount.
+ * The gradient stays visible in both themes (deep cyans on light mode).
+ */
+@Composable
+fun AnimatedGradientText(
+    text: String,
+    modifier: Modifier = Modifier,
+    fontSizeSp: Int = 20,
+    fontFamily: FontFamily = OrbitronFontFamily,
+    fontWeight: FontWeight = FontWeight.Bold,
+    letterSpacingSp: Float = 1.2f,
+    maxLines: Int = 1,
+) {
+    val appColors = LocalAppColors.current
+    val infinite = rememberInfiniteTransition(label = "animated_gradient_text")
+    val shift by infinite.animateFloat(
+        initialValue = -200f,
+        targetValue = 800f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(2800, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart,
+        ),
+        label = "gradient_shift",
+    )
+    val gradientColors = if (appColors.isLight) {
+        listOf(CyanDim, ElectricBlue, NeonCyan, ElectricBlue)
+    } else {
+        listOf(NeonCyan, CyberEmerald, ElectricBlue, NeonCyan)
+    }
+    val brush = Brush.linearGradient(
+        colors = gradientColors,
+        start = Offset(shift - 300f, 0f),
+        end = Offset(shift, 60f),
+    )
+    Text(
+        text = text,
+        modifier = modifier,
+        style = MaterialTheme.typography.titleLarge.copy(
+            fontFamily = fontFamily,
+            fontWeight = fontWeight,
+            fontSize = fontSizeSp.sp,
+            brush = brush,
+            letterSpacing = letterSpacingSp.sp,
+        ),
+        maxLines = maxLines,
+        overflow = TextOverflow.Ellipsis,
+    )
 }

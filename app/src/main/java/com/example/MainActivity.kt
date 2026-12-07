@@ -35,10 +35,14 @@ import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Assignment
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Person
+import androidx.compose.material.icons.outlined.Settings
+import androidx.compose.material.icons.outlined.SportsEsports
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +55,7 @@ import androidx.compose.material3.NavigationRailItemDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -72,20 +77,22 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.example.ads.AdManager
 import com.example.ui.components.CyberBackgroundCanvas
+import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.i18n.appText
 import com.example.ui.screens.AuthScreen
+import com.example.ui.screens.GamesScreen
 import com.example.ui.screens.HomeScreen
 import com.example.ui.screens.ProfileScreen
+import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TasksScreen
 import com.example.ui.screens.WalletScreen
 import com.example.ui.theme.CoolSlateText
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.ObsidianVoid
-import com.example.ui.theme.SlateDeep
-import com.example.ui.theme.SubtleBorder
 import com.example.ui.theme.TaskEarningBDTheme
 import com.example.ui.viewmodel.MainUiState
 import com.example.ui.viewmodel.MainViewModel
@@ -99,11 +106,14 @@ private enum class AppRoute(
     val selectedIcon: ImageVector,
     val unselectedIcon: ImageVector,
     val testTag: String,
+    val showInNav: Boolean = true,
 ) {
     HOME("home", "Home", Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
     TASKS("tasks", "Tasks", Icons.Filled.Assignment, Icons.Outlined.Assignment, "nav_tasks"),
+    GAMES("games", "Games", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports, "nav_games"),
     WALLET("wallet", "Wallet", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet, "nav_wallet"),
     PROFILE("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person, "nav_profile"),
+    SETTINGS("settings", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings", showInNav = false),
 }
 
 class MainActivity : ComponentActivity() {
@@ -115,10 +125,13 @@ class MainActivity : ComponentActivity() {
         adManager.initialize()
         enableEdgeToEdge()
         setContent {
-            TaskEarningBDTheme {
-                val viewModel: MainViewModel = viewModel()
-                val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val viewModel: MainViewModel = viewModel()
+            val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+            val language by viewModel.language.collectAsStateWithLifecycle()
+            val isDarkTheme by viewModel.isDarkTheme.collectAsStateWithLifecycle()
 
+            TaskEarningBDTheme(darkTheme = isDarkTheme) {
+                CompositionLocalProvider(LocalAppStrings provides appText(language)) {
                 val onGoogleSignIn: () -> Unit = remember {
                     {
                         lifecycleScope.launch {
@@ -184,6 +197,7 @@ class MainActivity : ComponentActivity() {
                         }
                     }
                 }
+                }
             }
         }
     }
@@ -198,6 +212,18 @@ private fun AuthenticatedAppShell(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route ?: AppRoute.HOME.route
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
+
+    // Localized bottom-nav labels (Bengali-first).
+    fun navLabel(route: AppRoute): String = when (route) {
+        AppRoute.HOME -> strings.navHome
+        AppRoute.TASKS -> strings.navTasks
+        AppRoute.GAMES -> strings.navGames
+        AppRoute.WALLET -> strings.navWallet
+        AppRoute.PROFILE -> strings.navProfile
+        AppRoute.SETTINGS -> strings.settingsTitle
+    }
 
     val navigateTo: (AppRoute) -> Unit = { target ->
         navController.navigate(target.route) {
@@ -218,11 +244,11 @@ private fun AuthenticatedAppShell(
             bottomBar = {
                 if (!useNavigationRail) {
                     NavigationBar(
-                        containerColor = SlateDeep.copy(alpha = 0.96f),
-                        contentColor = IceWhite,
+                        containerColor = appColors.surface.copy(alpha = 0.96f),
+                        contentColor = appColors.textPrimary,
                         tonalElevation = 0.dp,
                     ) {
-                        AppRoute.entries.forEach { item ->
+                        AppRoute.entries.filter { it.showInNav }.forEach { item ->
                             val selected = currentRoute == item.route
                             NavigationBarItem(
                                 selected = selected,
@@ -230,12 +256,12 @@ private fun AuthenticatedAppShell(
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = item.label,
+                                        contentDescription = navLabel(item),
                                     )
                                 },
                                 label = {
                                     Text(
-                                        text = item.label,
+                                        text = navLabel(item),
                                         fontFamily = JetBrainsMonoFontFamily,
                                         fontSize = 10.sp,
                                         fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
@@ -263,11 +289,11 @@ private fun AuthenticatedAppShell(
             ) {
                 if (useNavigationRail) {
                     NavigationRail(
-                        containerColor = SlateDeep.copy(alpha = 0.94f),
+                        containerColor = appColors.surface.copy(alpha = 0.94f),
                         modifier = Modifier.fillMaxHeight(),
                     ) {
                         Spacer(modifier = Modifier.height(16.dp))
-                        AppRoute.entries.forEach { item ->
+                        AppRoute.entries.filter { it.showInNav }.forEach { item ->
                             val selected = currentRoute == item.route
                             NavigationRailItem(
                                 selected = selected,
@@ -275,12 +301,12 @@ private fun AuthenticatedAppShell(
                                 icon = {
                                     Icon(
                                         imageVector = if (selected) item.selectedIcon else item.unselectedIcon,
-                                        contentDescription = item.label,
+                                        contentDescription = navLabel(item),
                                     )
                                 },
                                 label = {
                                     Text(
-                                        text = item.label,
+                                        text = navLabel(item),
                                         fontFamily = JetBrainsMonoFontFamily,
                                         fontSize = 10.sp,
                                     )
@@ -328,7 +354,7 @@ private fun AuthenticatedAppShell(
                             ) {
                                 Text(
                                     text = uiState.bannerMessage.orEmpty(),
-                                    color = IceWhite,
+                                    color = appColors.textPrimary,
                                     fontFamily = JetBrainsMonoFontFamily,
                                     fontSize = 11.sp,
                                     modifier = Modifier
@@ -361,6 +387,7 @@ private fun AuthenticatedAppShell(
                                     onRefresh = viewModel::refreshAllData,
                                     onNavigateToTasks = { navigateTo(AppRoute.TASKS) },
                                     onNavigateToWallet = { navigateTo(AppRoute.WALLET) },
+                                    onNavigateToSettings = { navigateTo(AppRoute.SETTINGS) },
                                 )
                             }
                             composable(AppRoute.TASKS.route) {
@@ -370,6 +397,12 @@ private fun AuthenticatedAppShell(
                                     onStartTask = viewModel::startTask,
                                     onCompleteActiveTask = viewModel::verifyAndCompleteActiveTask,
                                     onCancelActiveTask = viewModel::cancelActiveTaskView,
+                                    onWatchRewardedAd = onWatchRewardedAd,
+                                )
+                            }
+                            composable(AppRoute.GAMES.route) {
+                                GamesScreen(
+                                    uiState = uiState,
                                     onWatchRewardedAd = onWatchRewardedAd,
                                 )
                             }
@@ -384,6 +417,18 @@ private fun AuthenticatedAppShell(
                                 ProfileScreen(
                                     uiState = uiState,
                                     onSignOut = viewModel::signOut,
+                                    onNavigateToSettings = { navigateTo(AppRoute.SETTINGS) },
+                                )
+                            }
+                            composable(AppRoute.SETTINGS.route) {
+                                val language by viewModel.language.collectAsStateWithLifecycle()
+                                val isDarkTheme by viewModel.isDarkTheme.collectAsStateWithLifecycle()
+                                SettingsScreen(
+                                    language = language,
+                                    isDarkTheme = isDarkTheme,
+                                    onLanguageChange = viewModel::setLanguage,
+                                    onThemeChange = viewModel::setDarkTheme,
+                                    onBack = { navController.popBackStack() },
                                 )
                             }
                         }

@@ -32,6 +32,9 @@ import androidx.compose.material.icons.filled.Phone
 import androidx.compose.material.icons.filled.Security
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.VisibilityOff
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -47,6 +50,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
@@ -57,22 +61,22 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.components.AnimatedGradientText
 import com.example.ui.components.CyberActionButton
 import com.example.ui.components.CyberGlassCard
 import com.example.ui.components.PulseStatusChip
-import com.example.ui.components.ShimmeringCyberTitle
 import com.example.ui.components.TypewriterCyberText
-import com.example.ui.theme.CoolSlateText
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.SlateDeep
-import com.example.ui.theme.SubtleBorder
+import com.example.ui.theme.OrbitronFontFamily
 import com.example.ui.viewmodel.MainUiState
 
 @Composable
@@ -90,16 +94,19 @@ fun AuthScreen(
     var password by rememberSaveable { mutableStateOf("") }
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
+
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = NeonCyan,
-        unfocusedBorderColor = SubtleBorder,
+        unfocusedBorderColor = appColors.border,
         focusedLabelColor = NeonCyan,
-        unfocusedLabelColor = CoolSlateText,
+        unfocusedLabelColor = appColors.textSecondary,
         cursorColor = NeonCyan,
-        focusedTextColor = IceWhite,
-        unfocusedTextColor = IceWhite,
+        focusedTextColor = appColors.textPrimary,
+        unfocusedTextColor = appColors.textPrimary,
         focusedLeadingIconColor = NeonCyan,
-        unfocusedLeadingIconColor = CoolSlateText,
+        unfocusedLeadingIconColor = appColors.textSecondary,
     )
 
     Box(
@@ -131,7 +138,7 @@ fun AuthScreen(
 
             Spacer(modifier = Modifier.height(14.dp))
 
-            ShimmeringCyberTitle(
+            AnimatedGradientText(
                 text = stringResource(R.string.brand_title),
                 fontSizeSp = 24,
             )
@@ -161,13 +168,9 @@ fun AuthScreen(
                 glowAccent = NeonCyan,
             ) {
                 Text(
-                    text = if (isRegisterMode) {
-                        stringResource(R.string.auth_register_title)
-                    } else {
-                        stringResource(R.string.auth_login_title)
-                    },
+                    text = if (isRegisterMode) strings.authRegisterTitle else strings.authLoginTitle,
                     style = MaterialTheme.typography.titleLarge,
-                    color = IceWhite,
+                    color = appColors.textPrimary,
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -175,7 +178,7 @@ fun AuthScreen(
                 Text(
                     text = "Live Supabase session + device security telemetry",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
 
                 Spacer(modifier = Modifier.height(18.dp))
@@ -254,7 +257,7 @@ fun AuthScreen(
                             Icon(
                                 imageVector = if (passwordVisible) Icons.Default.VisibilityOff else Icons.Default.Visibility,
                                 contentDescription = if (passwordVisible) "Hide password" else "Show password",
-                                tint = CoolSlateText,
+                                tint = appColors.textSecondary,
                             )
                         }
                     },
@@ -297,11 +300,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.height(18.dp))
 
                 CyberActionButton(
-                    text = if (isRegisterMode) {
-                        stringResource(R.string.auth_register)
-                    } else {
-                        stringResource(R.string.auth_sign_in)
-                    },
+                    text = if (isRegisterMode) strings.authRegister else strings.authSignIn,
                     onClick = {
                         if (isRegisterMode) {
                             onRegister(fullName, email, phone, password)
@@ -326,11 +325,7 @@ fun AuthScreen(
                         .testTag("auth_toggle_mode_button"),
                 ) {
                     Text(
-                        text = if (isRegisterMode) {
-                            stringResource(R.string.auth_switch_to_login)
-                        } else {
-                            stringResource(R.string.auth_switch_to_register)
-                        },
+                        text = if (isRegisterMode) strings.authSwitchToLogin else strings.authSwitchToRegister,
                         color = NeonCyan,
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.SemiBold,
@@ -341,7 +336,7 @@ fun AuthScreen(
 
                 Text(
                     text = stringResource(R.string.auth_google_divider),
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                     style = MaterialTheme.typography.bodyMedium,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.fillMaxWidth(),
@@ -349,13 +344,11 @@ fun AuthScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                CyberActionButton(
-                    text = stringResource(R.string.auth_google_button),
+                GoogleSignInButton(
+                    text = strings.authGoogleButton,
                     onClick = onGoogleSignIn,
                     isLoading = uiState.isGoogleBusy,
-                    accentColor = CyberEmerald,
                     modifier = Modifier.fillMaxWidth(),
-                    testTag = "auth_google_button",
                 )
             }
 
@@ -366,8 +359,8 @@ fun AuthScreen(
                 horizontalArrangement = Arrangement.Center,
                 modifier = Modifier
                     .clip(RoundedCornerShape(12.dp))
-                    .background(SlateDeep.copy(alpha = 0.75f))
-                    .border(1.dp, SubtleBorder, RoundedCornerShape(12.dp))
+                    .background(appColors.surface.copy(alpha = 0.75f))
+                    .border(1.dp, appColors.border, RoundedCornerShape(12.dp))
                     .padding(horizontal = 12.dp, vertical = 8.dp),
             ) {
                 Icon(
@@ -379,7 +372,7 @@ fun AuthScreen(
                 Spacer(modifier = Modifier.size(8.dp))
                 Text(
                     text = "Device telemetry verified on sign-in",
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 11.sp,
                 )
@@ -389,11 +382,67 @@ fun AuthScreen(
 
             Text(
                 text = "DEV: ${stringResource(R.string.developer_credit)}",
-                color = CoolSlateText.copy(alpha = 0.8f),
+                color = appColors.textSecondary.copy(alpha = 0.8f),
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 11.sp,
                 textAlign = TextAlign.Center,
             )
         }
+    }
+}
+
+/**
+ * Official Google sign-in button: white background, dark text, and the
+ * official Google "G" logo on the left. The Credential Manager login flow
+ * behind [onClick] is unchanged.
+ */
+@Composable
+private fun GoogleSignInButton(
+    text: String,
+    onClick: () -> Unit,
+    isLoading: Boolean,
+    modifier: Modifier = Modifier,
+    testTag: String = "auth_google_button",
+) {
+    Button(
+        onClick = onClick,
+        enabled = !isLoading,
+        modifier = modifier
+            .height(50.dp)
+            .testTag(testTag),
+        shape = RoundedCornerShape(14.dp),
+        colors = ButtonDefaults.buttonColors(
+            containerColor = Color.White,
+            contentColor = Color(0xFF1F1F1F),
+            disabledContainerColor = Color.White.copy(alpha = 0.7f),
+            disabledContentColor = Color(0xFF1F1F1F).copy(alpha = 0.6f),
+        ),
+        elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp),
+    ) {
+        if (isLoading) {
+            CircularProgressIndicator(
+                modifier = Modifier.size(20.dp),
+                strokeWidth = 2.5.dp,
+                color = Color(0xFF1F1F1F),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        } else {
+            Icon(
+                painter = painterResource(id = R.drawable.ic_google_g),
+                contentDescription = "Google",
+                tint = Color.Unspecified,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(10.dp))
+        }
+        Text(
+            text = text,
+            fontFamily = OrbitronFontFamily,
+            fontWeight = FontWeight.Bold,
+            fontSize = 13.sp,
+            letterSpacing = 1.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

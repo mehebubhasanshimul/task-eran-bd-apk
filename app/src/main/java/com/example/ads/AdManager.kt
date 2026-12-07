@@ -2,11 +2,15 @@ package com.example.ads
 
 import android.app.Activity
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -22,12 +26,19 @@ import com.google.android.gms.ads.LoadAdError
 import com.google.android.gms.ads.MobileAds
 import com.google.android.gms.ads.rewarded.RewardedAd
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback
+import kotlinx.coroutines.delay
 
 /**
  * Owns all AdMob loading/showing for the app. Only two formats are used:
- * Banner (Home screen) + Rewarded (watch & earn). Safe to call when no ad
- * is loaded: show calls simply report "not ready" instead of crashing or
- * blocking the user's flow.
+ * Banner (Home / Games screen) + Rewarded (watch & earn). Safe to call when
+ * no ad is loaded: show calls simply report "not ready" instead of crashing
+ * or blocking the user's flow.
+ *
+ * v2.1: both formats now RETRY after a failed load. The first banner unit
+ * was created the same day the app shipped and the user's network was very
+ * slow, so a single failed attempt must not give up — the banner retries up
+ * to 3 times (3s apart) and the rewarded preload retries up to 3 times
+ * (5s apart) before reporting a failure.
  */
 class AdManager(private val context: Context) {
 
@@ -36,6 +47,10 @@ class AdManager(private val context: Context) {
     /** True when a rewarded ad is loaded and ready to show. */
     var isRewardedReady by mutableStateOf(false)
         private set
+
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private var rewardedRetryCount = 0
+    private val rewardedRetryRunnable = Runnable { loadRewarded() }
 
     fun initialize() {
         MobileAds.initialize(context) { status ->
@@ -47,6 +62,7 @@ class AdManager(private val context: Context) {
     // ---------- Rewarded (watch & earn) ----------
 
     fun loadRewarded() {
+        mainHandler.removeCallbacks(rewardedRetryRunnable)
         isRewardedReady = false
         RewardedAd.load(
             context,
@@ -55,6 +71,7 @@ class AdManager(private val context: Context) {
             object : RewardedAdLoadCallback() {
                 override fun onAdLoaded(ad: RewardedAd) {
                     rewardedAd = ad
+                    rewardedRetryCount = 0
                     isRewardedReady = true
                     Log.d(TAG, "Rewarded ad loaded.")
                 }
@@ -63,6 +80,14 @@ class AdManager(private val context: Context) {
                     rewardedAd = null
                     isRewardedReady = false
                     Log.w(TAG, "Rewarded ad failed to load: ${error.message}")
+                    if (rewardedRetryCount < MAX_REWARDED_RETRIES) {
+                        rewardedRetryCount++
+                        Log.d(
+                            TAG,
+                            "Rewarded retry $rewardedRetryCount/$MAX_REWARDED_RETRIES in ${REWARDED_RETRY_DELAY_MS}ms",
+                        )
+                        mainHandler.postDelayed(rewardedRetryRunnable, REWARDED_RETRY_DELAY_MS)
+                    }
                 }
             },
         )
@@ -108,16 +133,36 @@ class AdManager(private val context: Context) {
 
     companion object {
         private const val TAG = "AdManager"
+        private const val MAX_REWARDED_RETRIES = 3
+        private const val REWARDED_RETRY_DELAY_MS = 5000L
+        const val MAX_BANNER_ATTEMPTS = 3
+        const val BANNER_RETRY_DELAY_MS = 3000L
     }
 }
 
 /**
- * Banner ad. Renders nothing when the banner unit fails to load, so an ad
- * load failure can never break the Home screen layout.
+ * Banner ad with automatic retry. A failed load is retried up to
+ * [AdManager.MAX_BANNER_ATTEMPTS] times (3s apart) on the SAME AdView before
+ * giving up and rendering nothing, so a slow network or a fresh ad unit can
+ * never leave the Home/Games screen permanently ad-less on first launch.
  */
 @Composable
 fun BannerAd(modifier: Modifier = Modifier) {
-    var loadFailed by remember { mutableStateOf(false) }
+    val loadFailedState = remember { mutableStateOf(false) }
+    val attemptState = remember { mutableIntStateOf(0) }
+    val adViewState = remember { mutableStateOf<AdView?>(null) }
+    val loadFailed by loadFailedState
+    val attempt by attemptState
+
+    // Retry loop: each failed attempt waits a few seconds, then reloads the
+    // same AdView. Only after the last attempt do we stop rendering.
+    LaunchedEffect(attempt) {
+        if (attempt > 0 && !loadFailed) {
+            delay(AdManager.BANNER_RETRY_DELAY_MS)
+            adViewState.value?.loadAd(AdRequest.Builder().build())
+        }
+    }
+
     if (loadFailed) return
     AndroidView(
         modifier = modifier
@@ -128,10 +173,23 @@ fun BannerAd(modifier: Modifier = Modifier) {
                 setAdSize(AdSize.BANNER)
                 adUnitId = AdConfig.BANNER_AD_UNIT_ID
                 adListener = object : AdListener() {
+                    override fun onAdLoaded() {
+                        Log.d("AdManager", "Banner ad loaded.")
+                    }
+
                     override fun onAdFailedToLoad(error: LoadAdError) {
-                        loadFailed = true
+                        Log.w(
+                            "AdManager",
+                            "Banner failed (attempt ${attemptState.intValue}): ${error.message}",
+                        )
+                        if (attemptState.intValue < AdManager.MAX_BANNER_ATTEMPTS) {
+                            attemptState.intValue += 1
+                        } else {
+                            loadFailedState.value = true
+                        }
                     }
                 }
+                adViewState.value = this
                 loadAd(AdRequest.Builder().build())
             }
         },

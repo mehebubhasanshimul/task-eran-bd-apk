@@ -13,6 +13,7 @@ import com.example.data.model.WithdrawalDto
 import com.example.data.repository.AppResult
 import com.example.data.repository.TaskEarningRepository
 import com.example.util.DeviceTelemetryProvider
+import com.example.util.SettingsManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -62,6 +63,28 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val sessionManager = SessionManager(application.applicationContext)
     private val repository = TaskEarningRepository(application.applicationContext, sessionManager)
+    private val settingsManager = SettingsManager(application.applicationContext)
+
+    /** Current UI language ("bn" / "en") from Settings — drives LocalAppStrings. */
+    val language: StateFlow<String> = settingsManager.language
+
+    /** True = cyber dark theme, false = white light theme. */
+    val isDarkTheme: StateFlow<Boolean> = settingsManager.isDarkTheme
+
+    fun setLanguage(code: String) {
+        settingsManager.setLanguage(code)
+    }
+
+    fun setDarkTheme(dark: Boolean) {
+        settingsManager.setDarkTheme(dark)
+    }
+
+    /** Local best score of one game (fun only — never real balance). */
+    fun gameBestScore(gameId: String): Int = settingsManager.getBestScore(gameId)
+
+    fun saveGameBestScore(gameId: String, score: Int) {
+        settingsManager.saveBestScore(gameId, score)
+    }
 
     private val _uiState = MutableStateFlow(
         MainUiState(deviceInfo = DeviceTelemetryProvider.collect(application.applicationContext))

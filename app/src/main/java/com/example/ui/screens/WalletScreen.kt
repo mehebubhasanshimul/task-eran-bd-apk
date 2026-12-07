@@ -55,19 +55,16 @@ import com.example.R
 import com.example.data.model.WithdrawalDto
 import com.example.ui.components.CyberActionButton
 import com.example.ui.components.CyberGlassCard
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.AmberGlow
 import com.example.ui.theme.BkashMagenta
-import com.example.ui.theme.CoolSlateText
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyberEmerald
-import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NagadOrange
 import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.OrbitronFontFamily
-import com.example.ui.theme.SlateSurface
-import com.example.ui.theme.SubtleBorder
 import com.example.ui.viewmodel.MainUiState
 
 @Composable
@@ -76,20 +73,22 @@ fun WalletScreen(
     onRefresh: () -> Unit,
     onSubmitWithdrawal: (method: String, walletNumber: String, amountText: String) -> Unit,
 ) {
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
     var selectedMethod by rememberSaveable { mutableStateOf("bKash") }
     var walletNumber by rememberSaveable { mutableStateOf("") }
     var amountText by rememberSaveable { mutableStateOf("") }
 
     val fieldColors = OutlinedTextFieldDefaults.colors(
         focusedBorderColor = if (selectedMethod == "bKash") BkashMagenta else NagadOrange,
-        unfocusedBorderColor = SubtleBorder,
+        unfocusedBorderColor = appColors.border,
         focusedLabelColor = NeonCyan,
-        unfocusedLabelColor = CoolSlateText,
+        unfocusedLabelColor = appColors.textSecondary,
         cursorColor = NeonCyan,
-        focusedTextColor = IceWhite,
-        unfocusedTextColor = IceWhite,
+        focusedTextColor = appColors.textPrimary,
+        unfocusedTextColor = appColors.textPrimary,
         focusedLeadingIconColor = NeonCyan,
-        unfocusedLeadingIconColor = CoolSlateText,
+        unfocusedLeadingIconColor = appColors.textSecondary,
     )
 
     LazyColumn(
@@ -107,14 +106,14 @@ fun WalletScreen(
             ) {
                 Column {
                     Text(
-                        text = stringResource(R.string.wallet_title),
+                        text = strings.walletTitle,
                         style = MaterialTheme.typography.titleLarge,
-                        color = IceWhite,
+                        color = appColors.textPrimary,
                     )
                     Text(
                         text = "Manual bKash & Nagad payout gateway",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CoolSlateText,
+                        color = appColors.textSecondary,
                     )
                 }
                 IconButton(
@@ -155,7 +154,7 @@ fun WalletScreen(
                             fontFamily = OrbitronFontFamily,
                             fontWeight = FontWeight.Bold,
                             fontSize = 26.sp,
-                            color = IceWhite,
+                            color = appColors.textPrimary,
                             modifier = Modifier.testTag("wallet_balance_text"),
                         )
                     }
@@ -178,7 +177,7 @@ fun WalletScreen(
                 Text(
                     text = "Minimum payout: 50.00 BDT • Total withdrawn: ৳${"%.2f".format(uiState.stats.totalWithdrawnBdt)}",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
             }
         }
@@ -190,15 +189,15 @@ fun WalletScreen(
                 glowAccent = if (selectedMethod == "bKash") BkashMagenta else NagadOrange,
             ) {
                 Text(
-                    text = stringResource(R.string.wallet_withdraw_title),
+                    text = strings.walletWithdrawTitle,
                     style = MaterialTheme.typography.titleMedium,
-                    color = IceWhite,
+                    color = appColors.textPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = "Requests are verified and dispatched directly via backend admin alert.",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
 
                 Spacer(modifier = Modifier.height(14.dp))
@@ -286,13 +285,13 @@ fun WalletScreen(
                             colors = FilterChipDefaults.filterChipColors(
                                 selectedContainerColor = NeonCyan.copy(alpha = 0.2f),
                                 selectedLabelColor = NeonCyan,
-                                containerColor = ObsidianVoid,
-                                labelColor = CoolSlateText,
+                                containerColor = appColors.background,
+                                labelColor = appColors.textSecondary,
                             ),
                             border = FilterChipDefaults.filterChipBorder(
                                 enabled = true,
                                 selected = amountText == preset,
-                                borderColor = SubtleBorder,
+                                borderColor = appColors.border,
                                 selectedBorderColor = NeonCyan,
                             ),
                         )
@@ -302,7 +301,7 @@ fun WalletScreen(
                 Spacer(modifier = Modifier.height(14.dp))
 
                 CyberActionButton(
-                    text = stringResource(R.string.wallet_submit_withdraw),
+                    text = strings.walletSubmit,
                     onClick = { onSubmitWithdrawal(selectedMethod, walletNumber, amountText) },
                     isLoading = uiState.isSubmittingWithdrawal,
                     accentColor = if (selectedMethod == "bKash") BkashMagenta else NagadOrange,
@@ -316,7 +315,7 @@ fun WalletScreen(
         item {
             Text(
                 text = stringResource(R.string.wallet_history_title),
-                color = CoolSlateText,
+                color = appColors.textSecondary,
                 fontFamily = JetBrainsMonoFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 11.sp,
@@ -328,12 +327,12 @@ fun WalletScreen(
             item {
                 CyberGlassCard(
                     modifier = Modifier.fillMaxWidth(),
-                    glowAccent = SubtleBorder,
+                    glowAccent = appColors.border,
                 ) {
                     Text(
                         text = "No withdrawal requests submitted yet. Your bKash & Nagad ledger will appear here.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CoolSlateText,
+                        color = appColors.textSecondary,
                     )
                 }
             }
@@ -354,16 +353,17 @@ private fun PaymentMethodSelectorCard(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val appColors = LocalAppColors.current
     val shape = RoundedCornerShape(14.dp)
     Surface(
         modifier = modifier
             .clip(shape)
             .clickable(onClick = onClick),
-        color = if (selected) accent.copy(alpha = 0.16f) else SlateSurface.copy(alpha = 0.7f),
+        color = if (selected) accent.copy(alpha = 0.16f) else appColors.cardBottom.copy(alpha = 0.7f),
         shape = shape,
         border = BorderStroke(
             width = if (selected) 1.5.dp else 1.dp,
-            color = if (selected) accent else SubtleBorder,
+            color = if (selected) accent else appColors.border,
         ),
     ) {
         Row(
@@ -377,13 +377,13 @@ private fun PaymentMethodSelectorCard(
                     fontFamily = OrbitronFontFamily,
                     fontWeight = FontWeight.Bold,
                     fontSize = 14.sp,
-                    color = if (selected) accent else IceWhite,
+                    color = if (selected) accent else appColors.textPrimary,
                 )
                 Text(
                     text = subtitle,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
             }
             if (selected) {
@@ -400,6 +400,7 @@ private fun PaymentMethodSelectorCard(
 
 @Composable
 private fun WithdrawalLedgerRow(item: WithdrawalDto) {
+    val appColors = LocalAppColors.current
     val methodColor = if (item.method.equals("bKash", ignoreCase = true)) BkashMagenta else NagadOrange
     val statusColor = when (item.status.uppercase()) {
         "APPROVED" -> CyberEmerald
@@ -450,13 +451,13 @@ private fun WithdrawalLedgerRow(item: WithdrawalDto) {
                     text = "Wallet: ${item.walletNumber}",
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 12.sp,
-                    color = IceWhite,
+                    color = appColors.textPrimary,
                 )
                 Text(
                     text = item.createdAt.take(19).replace("T", " "),
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
             }
 
@@ -465,7 +466,7 @@ private fun WithdrawalLedgerRow(item: WithdrawalDto) {
                 fontFamily = OrbitronFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 16.sp,
-                color = IceWhite,
+                color = appColors.textPrimary,
             )
         }
     }

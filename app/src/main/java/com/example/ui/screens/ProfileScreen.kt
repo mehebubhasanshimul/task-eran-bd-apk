@@ -20,9 +20,11 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Code
 import androidx.compose.material.icons.filled.Devices
 import androidx.compose.material.icons.filled.Security
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -42,24 +44,26 @@ import com.example.R
 import com.example.ui.components.CyberActionButton
 import com.example.ui.components.CyberGlassCard
 import com.example.ui.components.PulseStatusChip
-import com.example.ui.theme.CoolSlateText
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.OrbitronFontFamily
-import com.example.ui.theme.SubtleBorder
 import com.example.ui.viewmodel.MainUiState
 
 @Composable
 fun ProfileScreen(
     uiState: MainUiState,
     onSignOut: () -> Unit,
+    onNavigateToSettings: () -> Unit,
 ) {
     val user = uiState.user
     val device = uiState.deviceInfo
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
 
     Column(
         modifier = Modifier
@@ -69,9 +73,9 @@ fun ProfileScreen(
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
         Text(
-            text = stringResource(R.string.profile_title),
+            text = strings.profileTitle,
             style = MaterialTheme.typography.titleLarge,
-            color = IceWhite,
+            color = appColors.textPrimary,
         )
 
         // Operator Identity Card
@@ -97,7 +101,7 @@ fun ProfileScreen(
                     Text(
                         text = user?.fullName ?: "Operator",
                         style = MaterialTheme.typography.titleLarge,
-                        color = IceWhite,
+                        color = appColors.textPrimary,
                         modifier = Modifier.testTag("profile_name_text"),
                     )
                     Text(
@@ -115,7 +119,7 @@ fun ProfileScreen(
             }
 
             Spacer(modifier = Modifier.height(14.dp))
-            HorizontalDivider(color = SubtleBorder)
+            HorizontalDivider(color = appColors.border)
             Spacer(modifier = Modifier.height(10.dp))
 
             TelemetryRow("Operator ID", user?.id?.take(18)?.plus("...") ?: "N/A")
@@ -142,14 +146,14 @@ fun ProfileScreen(
                 Text(
                     text = stringResource(R.string.profile_device_telemetry),
                     style = MaterialTheme.typography.titleMedium,
-                    color = IceWhite,
+                    color = appColors.textPrimary,
                 )
             }
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "Captured on authentication & verified by backend security.",
                 style = MaterialTheme.typography.bodyMedium,
-                color = CoolSlateText,
+                color = appColors.textSecondary,
             )
             Spacer(modifier = Modifier.height(12.dp))
 
@@ -207,15 +211,51 @@ fun ProfileScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "All Telegram alerts are dispatched server-side. Zero bot secrets stored on device.",
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 10.sp,
                 )
             }
         }
 
+        // Settings entry (language + theme)
+        CyberGlassCard(
+            modifier = Modifier
+                .fillMaxWidth()
+                .testTag("profile_settings_card"),
+            glowAccent = NeonCyan,
+            onClick = onNavigateToSettings,
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Icon(
+                    imageVector = Icons.Default.Settings,
+                    contentDescription = null,
+                    tint = NeonCyan,
+                    modifier = Modifier.size(20.dp),
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = strings.settingsTitle,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = appColors.textPrimary,
+                    modifier = Modifier.weight(1f),
+                )
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowForward,
+                    contentDescription = "Open settings",
+                    tint = NeonCyan,
+                )
+            }
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "${strings.settingsLanguage} • ${strings.settingsTheme}",
+                style = MaterialTheme.typography.bodyMedium,
+                color = appColors.textSecondary,
+            )
+        }
+
         CyberActionButton(
-            text = stringResource(R.string.profile_sign_out),
+            text = strings.profileSignOut,
             onClick = onSignOut,
             accentColor = CrimsonAlert,
             modifier = Modifier.fillMaxWidth(),
@@ -226,6 +266,7 @@ fun ProfileScreen(
 
 @Composable
 private fun TelemetryRow(label: String, value: String) {
+    val appColors = LocalAppColors.current
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -236,7 +277,7 @@ private fun TelemetryRow(label: String, value: String) {
             text = label,
             fontFamily = JetBrainsMonoFontFamily,
             fontSize = 11.sp,
-            color = CoolSlateText,
+            color = appColors.textSecondary,
         )
         Spacer(modifier = Modifier.width(12.dp))
         Text(
@@ -244,7 +285,7 @@ private fun TelemetryRow(label: String, value: String) {
             fontFamily = JetBrainsMonoFontFamily,
             fontSize = 11.sp,
             fontWeight = FontWeight.Bold,
-            color = IceWhite,
+            color = appColors.textPrimary,
         )
     }
 }

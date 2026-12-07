@@ -28,6 +28,7 @@ import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.HourglassTop
 import androidx.compose.material.icons.filled.PlayCircle
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Stars
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -50,16 +51,18 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.ads.BannerAd
+import com.example.ui.components.AnimatedGradientText
 import com.example.ui.components.CyberGlassCard
 import com.example.ui.components.PulseStatusChip
-import com.example.ui.components.ShimmeringCyberTitle
 import com.example.ui.components.TypewriterCyberText
+import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.AmberGlow
 import com.example.ui.theme.CoolSlateText
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ElectricBlue
 import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.NeonCyan
 import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.OrbitronFontFamily
@@ -71,7 +74,10 @@ fun HomeScreen(
     onRefresh: () -> Unit,
     onNavigateToTasks: () -> Unit,
     onNavigateToWallet: () -> Unit,
+    onNavigateToSettings: () -> Unit,
 ) {
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
     val animatedBalance by animateFloatAsState(
         targetValue = uiState.stats.balanceBdt.toFloat(),
         animationSpec = tween(durationMillis = 650),
@@ -92,14 +98,14 @@ fun HomeScreen(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                ShimmeringCyberTitle(
+                AnimatedGradientText(
                     text = stringResource(R.string.brand_title),
                     fontSizeSp = 19,
                 )
                 Spacer(modifier = Modifier.height(2.dp))
                 TypewriterCyberText(
                     fullText = stringResource(R.string.brand_subtitle),
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -115,6 +121,16 @@ fun HomeScreen(
                     Icon(
                         imageVector = Icons.Default.Refresh,
                         contentDescription = "Refresh dashboard",
+                        tint = NeonCyan,
+                    )
+                }
+                IconButton(
+                    onClick = onNavigateToSettings,
+                    modifier = Modifier.testTag("home_settings_button"),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Settings,
+                        contentDescription = "Open settings",
                         tint = NeonCyan,
                     )
                 }
@@ -162,7 +178,7 @@ fun HomeScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(
-                        text = stringResource(R.string.home_balance_label),
+                        text = strings.homeBalance,
                         color = NeonCyan,
                         fontFamily = JetBrainsMonoFontFamily,
                         fontWeight = FontWeight.Bold,
@@ -179,12 +195,9 @@ fun HomeScreen(
 
                 Spacer(modifier = Modifier.height(10.dp))
 
-                Text(
+                AnimatedGradientText(
                     text = "৳ ${"%.2f".format(animatedBalance)} BDT",
-                    fontFamily = OrbitronFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 30.sp,
-                    color = IceWhite,
+                    fontSizeSp = 30,
                     modifier = Modifier.testTag("home_balance_value"),
                 )
 
@@ -216,7 +229,7 @@ fun HomeScreen(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             StatCyberTile(
-                title = stringResource(R.string.home_points_label),
+                title = strings.homePoints,
                 value = "${uiState.stats.points}",
                 icon = Icons.Default.Stars,
                 accent = NeonCyan,
@@ -225,7 +238,7 @@ fun HomeScreen(
                     .testTag("home_points_card"),
             )
             StatCyberTile(
-                title = stringResource(R.string.home_completed_label),
+                title = strings.homeCompleted,
                 value = "${uiState.stats.completedCount}",
                 icon = Icons.Default.CheckCircle,
                 accent = CyberEmerald,
@@ -234,7 +247,7 @@ fun HomeScreen(
                     .testTag("home_completed_card"),
             )
             StatCyberTile(
-                title = stringResource(R.string.home_pending_label),
+                title = strings.homePending,
                 value = "${uiState.stats.pendingCount}",
                 icon = Icons.Default.HourglassTop,
                 accent = AmberGlow,
@@ -246,8 +259,8 @@ fun HomeScreen(
 
         // Quick Actions Console
         Text(
-            text = stringResource(R.string.home_quick_actions),
-            color = CoolSlateText,
+            text = strings.homeQuickActions,
+            color = appColors.textSecondary,
             fontFamily = JetBrainsMonoFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 11.sp,
@@ -286,12 +299,12 @@ fun HomeScreen(
                         Text(
                             text = "Launch Verified Ads & Tasks",
                             style = MaterialTheme.typography.titleMedium,
-                            color = IceWhite,
+                            color = appColors.textPrimary,
                         )
                         Text(
                             text = "${uiState.tasks.count { it.userStatus == "AVAILABLE" }} missions ready • Instant server credit",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = CoolSlateText,
+                            color = appColors.textSecondary,
                         )
                     }
                 }
@@ -335,12 +348,12 @@ fun HomeScreen(
                         Text(
                             text = "Withdraw via bKash / Nagad",
                             style = MaterialTheme.typography.titleMedium,
-                            color = IceWhite,
+                            color = appColors.textPrimary,
                         )
                         Text(
                             text = "Manual backend dispatch with instant admin alert",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = CoolSlateText,
+                            color = appColors.textSecondary,
                         )
                     }
                 }
@@ -368,7 +381,7 @@ fun HomeScreen(
                 Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = uiState.lastDeviceAlertStatus,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                     fontFamily = JetBrainsMonoFontFamily,
                     fontSize = 11.sp,
                 )
@@ -376,13 +389,13 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(6.dp))
             Text(
                 text = "TASK EARNING BD • POWERED BY CYBER TEAM HELP • DEV: MEHEBUB HASAN SHIMUL",
-                color = CoolSlateText.copy(alpha = 0.75f),
+                color = appColors.textSecondary.copy(alpha = 0.75f),
                 fontFamily = JetBrainsMonoFontFamily,
                 fontSize = 10.sp,
             )
         }
 
-        // AdMob banner (renders nothing if the placeholder unit fails to load).
+        // AdMob banner (retries up to 3 times on slow networks before giving up).
         BannerAd(modifier = Modifier.fillMaxWidth())
     }
 }
@@ -425,6 +438,7 @@ private fun StatCyberTile(
     accent: Color,
     modifier: Modifier = Modifier,
 ) {
+    val appColors = LocalAppColors.current
     CyberGlassCard(
         modifier = modifier,
         glowAccent = accent,
@@ -442,13 +456,13 @@ private fun StatCyberTile(
             fontFamily = OrbitronFontFamily,
             fontWeight = FontWeight.Bold,
             fontSize = 18.sp,
-            color = IceWhite,
+            color = appColors.textPrimary,
         )
         Text(
             text = title,
             fontFamily = JetBrainsMonoFontFamily,
             fontSize = 9.sp,
-            color = CoolSlateText,
+            color = appColors.textSecondary,
             maxLines = 1,
         )
     }

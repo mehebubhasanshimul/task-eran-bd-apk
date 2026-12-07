@@ -20,3 +20,12 @@ val SubtleBorder = Color(0xFF1F3557)
 
 val BkashMagenta = Color(0xFFE2136E)
 val NagadOrange = Color(0xFFF7941D)
+
+// Light theme (white) palette — dark text on white, same cyan accent.
+val LightBackground = Color(0xFFFFFFFF)
+val LightSurface = Color(0xFFF1F5F9)
+val LightCardTop = Color(0xFFFFFFFF)
+val LightCardBottom = Color(0xFFF1F5F9)
+val LightTextPrimary = Color(0xFF0B1222)
+val LightTextSecondary = Color(0xFF5B6B85)
+val LightBorder = Color(0xFFD6DEE8)

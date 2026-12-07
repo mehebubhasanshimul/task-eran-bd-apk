@@ -52,16 +52,14 @@ import com.example.ui.components.CyberActionButton
 import com.example.ui.components.CyberGlassCard
 import com.example.ui.components.PulseStatusChip
 import com.example.ui.components.TaskProgressRing
+import com.example.ui.i18n.LocalAppStrings
+import com.example.ui.theme.LocalAppColors
 import com.example.ui.theme.AmberGlow
-import com.example.ui.theme.CoolSlateText
 import com.example.ui.theme.CyberEmerald
 import com.example.ui.theme.ElectricBlue
-import com.example.ui.theme.IceWhite
 import com.example.ui.theme.JetBrainsMonoFontFamily
 import com.example.ui.theme.NeonCyan
-import com.example.ui.theme.ObsidianVoid
 import com.example.ui.theme.OrbitronFontFamily
-import com.example.ui.theme.SubtleBorder
 import com.example.ui.viewmodel.ActiveTaskRun
 import com.example.ui.viewmodel.MainUiState
 
@@ -74,6 +72,8 @@ fun TasksScreen(
     onCancelActiveTask: () -> Unit,
     onWatchRewardedAd: () -> Unit,
 ) {
+    val strings = LocalAppStrings.current
+    val appColors = LocalAppColors.current
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
@@ -89,14 +89,14 @@ fun TasksScreen(
             ) {
                 Column {
                     Text(
-                        text = stringResource(R.string.tasks_title),
+                        text = strings.tasksTitle,
                         style = MaterialTheme.typography.titleLarge,
-                        color = IceWhite,
+                        color = appColors.textPrimary,
                     )
                     Text(
                         text = "Server-verified ad streams & cyber missions",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = CoolSlateText,
+                        color = appColors.textSecondary,
                     )
                 }
                 IconButton(
@@ -141,14 +141,14 @@ fun TasksScreen(
                     Spacer(modifier = Modifier.width(10.dp))
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            text = stringResource(R.string.tasks_rewarded_title),
+                            text = strings.tasksRewardedTitle,
                             style = MaterialTheme.typography.titleMedium,
-                            color = IceWhite,
+                            color = appColors.textPrimary,
                         )
                         Text(
                             text = "অ্যাড দেখুন, +৳${"%.2f".format(AdConfig.REWARDED_AD_BDT)} BDT ও +${AdConfig.REWARDED_AD_POINTS} PTS জমা হবে",
                             style = MaterialTheme.typography.bodyMedium,
-                            color = CoolSlateText,
+                            color = appColors.textSecondary,
                         )
                     }
                 }
@@ -205,7 +205,7 @@ fun TasksScreen(
                         Text(
                             text = stringResource(R.string.tasks_empty),
                             style = MaterialTheme.typography.bodyMedium,
-                            color = CoolSlateText,
+                            color = appColors.textSecondary,
                             textAlign = TextAlign.Center,
                         )
                         Spacer(modifier = Modifier.height(16.dp))
@@ -237,6 +237,7 @@ private fun ActiveMissionConsole(
     onClaim: () -> Unit,
     onDismiss: () -> Unit,
 ) {
+    val appColors = LocalAppColors.current
     CyberGlassCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -259,7 +260,7 @@ private fun ActiveMissionConsole(
                 Icon(
                     imageVector = Icons.Default.Close,
                     contentDescription = "Close timer console",
-                    tint = CoolSlateText,
+                    tint = appColors.textSecondary,
                 )
             }
         }
@@ -279,7 +280,7 @@ private fun ActiveMissionConsole(
                 Text(
                     text = active.task.title,
                     style = MaterialTheme.typography.titleMedium,
-                    color = IceWhite,
+                    color = appColors.textPrimary,
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
@@ -289,7 +290,7 @@ private fun ActiveMissionConsole(
                         "Keep mission open for ${active.remainingSeconds}s while server validates your session."
                     },
                     style = MaterialTheme.typography.bodyMedium,
-                    color = CoolSlateText,
+                    color = appColors.textSecondary,
                 )
             }
         }
@@ -303,7 +304,7 @@ private fun ActiveMissionConsole(
                 .height(6.dp)
                 .clip(RoundedCornerShape(50)),
             color = if (active.readyToClaim) CyberEmerald else NeonCyan,
-            trackColor = ObsidianVoid,
+            trackColor = appColors.background,
         )
 
         Spacer(modifier = Modifier.height(14.dp))
@@ -331,6 +332,7 @@ private fun TaskMissionCard(
     hasActiveRun: Boolean,
     onStart: () -> Unit,
 ) {
+    val appColors = LocalAppColors.current
     val typeIcon = when (task.type) {
         "VIDEO_AD" -> Icons.Default.VideoLibrary
         "DAILY_CHECKIN" -> Icons.Default.CheckCircle
@@ -350,7 +352,7 @@ private fun TaskMissionCard(
         modifier = Modifier
             .fillMaxWidth()
             .testTag("task_card_${task.id}"),
-        glowAccent = if (isAvailable) NeonCyan else SubtleBorder,
+        glowAccent = if (isAvailable) NeonCyan else appColors.border,
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -384,7 +386,7 @@ private fun TaskMissionCard(
                     Text(
                         text = task.title,
                         style = MaterialTheme.typography.titleMedium,
-                        color = IceWhite,
+                        color = appColors.textPrimary,
                     )
                 }
             }
@@ -411,7 +413,7 @@ private fun TaskMissionCard(
         Text(
             text = task.description,
             style = MaterialTheme.typography.bodyMedium,
-            color = CoolSlateText,
+            color = appColors.textSecondary,
         )
 
         Spacer(modifier = Modifier.height(12.dp))
@@ -431,7 +433,7 @@ private fun TaskMissionCard(
                     Icon(
                         imageVector = Icons.Default.Timer,
                         contentDescription = null,
-                        tint = CoolSlateText,
+                        tint = appColors.textSecondary,
                         modifier = Modifier.size(14.dp),
                     )
                     Spacer(modifier = Modifier.width(3.dp))
@@ -439,7 +441,7 @@ private fun TaskMissionCard(
                         text = "${task.durationSeconds}s",
                         fontFamily = JetBrainsMonoFontFamily,
                         fontSize = 11.sp,
-                        color = CoolSlateText,
+                        color = appColors.textSecondary,
                     )
                 }
             }
@@ -456,7 +458,7 @@ private fun TaskMissionCard(
             onClick = onStart,
             enabled = isAvailable && !hasActiveRun,
             isLoading = isStarting,
-            accentColor = if (isAvailable) NeonCyan else SubtleBorder,
+            accentColor = if (isAvailable) NeonCyan else appColors.border,
             modifier = Modifier.fillMaxWidth(),
             testTag = "start_task_${task.id}",
         )
