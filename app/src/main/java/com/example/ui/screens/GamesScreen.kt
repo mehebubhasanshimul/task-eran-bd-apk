@@ -92,7 +92,8 @@ fun GamesScreen(
 ) {
     val strings = LocalAppStrings.current
     val appColors = LocalAppColors.current
-    val settingsManager = remember { SettingsManager(LocalContext.current.applicationContext) }
+    val context = LocalContext.current
+    val settingsManager = remember { SettingsManager(context.applicationContext) }
     var selectedGameId by remember { mutableStateOf<String?>(null) }
 
     val games = listOf(
