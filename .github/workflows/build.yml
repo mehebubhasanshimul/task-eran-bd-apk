@@ -1,5 +1,8 @@
 name: Build Android APK
 
+permissions:
+  contents: write
+
 on:
   push:
     branches: [ main, master ]
@@ -81,3 +84,11 @@ jobs:
           name: TaskEarningBD-debug-apk
           path: dist/*.apk
           if-no-files-found: error
+
+      - name: Publish APK to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest
+          name: Latest APK
+          body: "Task Earning BD — latest debug APK (AdMob banner + rewarded ads, Google login)."
+          files: dist/*.apk
