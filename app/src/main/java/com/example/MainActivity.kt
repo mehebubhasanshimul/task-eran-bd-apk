@@ -10,6 +10,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,13 +34,17 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccountBalanceWallet
 import androidx.compose.material.icons.filled.Assignment
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Hub
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.SportsEsports
 import androidx.compose.material.icons.outlined.AccountBalanceWallet
 import androidx.compose.material.icons.outlined.Assignment
+import androidx.compose.material.icons.outlined.EmojiEvents
 import androidx.compose.material.icons.outlined.Home
+import androidx.compose.material.icons.outlined.Hub
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Settings
 import androidx.compose.material.icons.outlined.SportsEsports
@@ -81,11 +86,14 @@ import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.i18n.appText
 import com.example.ui.screens.AuthScreen
 import com.example.ui.screens.GamesScreen
+import com.example.ui.screens.EarnHubScreen
 import com.example.ui.screens.HomeScreen
+import com.example.ui.screens.LeaderboardScreen
 import com.example.ui.screens.ProfileScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.TasksScreen
 import com.example.ui.screens.WalletScreen
+import com.example.ui.theme.AmberGlow
 import com.example.ui.theme.CoolSlateText
 import com.example.ui.theme.CrimsonAlert
 import com.example.ui.theme.CyberEmerald
@@ -109,10 +117,12 @@ private enum class AppRoute(
     val showInNav: Boolean = true,
 ) {
     HOME("home", "Home", Icons.Filled.Home, Icons.Outlined.Home, "nav_home"),
-    TASKS("tasks", "Tasks", Icons.Filled.Assignment, Icons.Outlined.Assignment, "nav_tasks"),
-    GAMES("games", "Games", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports, "nav_games"),
+    EARN("earn", "Earn", Icons.Filled.Hub, Icons.Outlined.Hub, "nav_earn"),
     WALLET("wallet", "Wallet", Icons.Filled.AccountBalanceWallet, Icons.Outlined.AccountBalanceWallet, "nav_wallet"),
+    RANK("rank", "Rank", Icons.Filled.EmojiEvents, Icons.Outlined.EmojiEvents, "nav_rank"),
     PROFILE("profile", "Profile", Icons.Filled.Person, Icons.Outlined.Person, "nav_profile"),
+    TASKS("tasks", "Tasks", Icons.Filled.Assignment, Icons.Outlined.Assignment, "nav_tasks", showInNav = false),
+    GAMES("games", "Games", Icons.Filled.SportsEsports, Icons.Outlined.SportsEsports, "nav_games", showInNav = false),
     SETTINGS("settings", "Settings", Icons.Filled.Settings, Icons.Outlined.Settings, "nav_settings", showInNav = false),
 }
 
@@ -218,6 +228,8 @@ private fun AuthenticatedAppShell(
     // Localized bottom-nav labels (Bengali-first).
     fun navLabel(route: AppRoute): String = when (route) {
         AppRoute.HOME -> strings.navHome
+        AppRoute.EARN -> if (strings.languageCode == "bn") "আয়" else "Earn"
+        AppRoute.RANK -> if (strings.languageCode == "bn") "র‍্যাংক" else "Rank"
         AppRoute.TASKS -> strings.navTasks
         AppRoute.GAMES -> strings.navGames
         AppRoute.WALLET -> strings.navWallet
@@ -335,6 +347,28 @@ private fun AuthenticatedAppShell(
                             .widthIn(max = 760.dp)
                             .fillMaxSize(),
                     ) {
+                        val currentLanguage by viewModel.language.collectAsStateWithLifecycle()
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                            horizontalArrangement = Arrangement.End,
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            listOf("en" to "EN", "bn" to "বাং").forEach { (code, label) ->
+                                val active = currentLanguage == code
+                                Box(
+                                    modifier = Modifier.clip(RoundedCornerShape(20.dp))
+                                        .background(if (active) AmberGlow else appColors.surface)
+                                        .clickable { viewModel.setLanguage(code) }
+                                        .padding(horizontal = 14.dp, vertical = 6.dp)
+                                        .testTag("lang_" + code),
+                                ) {
+                                    Text(text = label, color = if (active) ObsidianVoid else appColors.textPrimary,
+                                        fontWeight = FontWeight.Bold, fontSize = 12.sp,
+                                        modifier = Modifier.then(Modifier))
+                                }
+                                Spacer(modifier = Modifier.width(6.dp))
+                            }
+                        }
                         AnimatedVisibility(
                             visible = !uiState.bannerMessage.isNullOrBlank(),
                             enter = slideInVertically() + fadeIn(),
@@ -389,6 +423,18 @@ private fun AuthenticatedAppShell(
                                     onNavigateToWallet = { navigateTo(AppRoute.WALLET) },
                                     onNavigateToSettings = { navigateTo(AppRoute.SETTINGS) },
                                 )
+                            }
+                            composable(AppRoute.EARN.route) {
+                                EarnHubScreen(
+                                    uiState = uiState,
+                                    onNavigateToTasks = { navigateTo(AppRoute.TASKS) },
+                                    onNavigateToGames = { navigateTo(AppRoute.GAMES) },
+                                    onNavigateToWallet = { navigateTo(AppRoute.WALLET) },
+                                    onWatchRewardedAd = onWatchRewardedAd,
+                                )
+                            }
+                            composable(AppRoute.RANK.route) {
+                                LeaderboardScreen(uiState = uiState)
                             }
                             composable(AppRoute.TASKS.route) {
                                 TasksScreen(
