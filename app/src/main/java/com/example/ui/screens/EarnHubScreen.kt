@@ -57,6 +57,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.example.ads.BannerAd
 import com.example.ui.components.CyberGlassCard
 import com.example.ui.i18n.LocalAppStrings
 import com.example.ui.theme.AmberGlow
@@ -69,7 +70,7 @@ import com.example.ui.theme.ObsidianVoid
 import com.example.ui.viewmodel.MainUiState
 
 /**
- * Earn Hub (v2.2.0) — original Task Earning BD design.
+ * Earn Hub (v2.2.1) — original Task Earning BD design.
  * Quiz, typing practice, video/ad tasks, micro jobs, job posts, product
  * selling, referral network, notifications. Real balance credit stays with
  * the existing backend tasks + rewarded ads; hub practice points are local.
@@ -165,6 +166,8 @@ fun EarnHubScreen(
                     color = ObsidianVoid.copy(alpha = 0.8f), fontSize = 12.sp)
             }
         }
+
+        BannerAd(modifier = Modifier.fillMaxWidth())
 
         notice?.let {
             Text(it, color = CyberEmerald, fontSize = 13.sp,
