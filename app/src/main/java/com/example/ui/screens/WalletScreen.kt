@@ -175,7 +175,7 @@ fun WalletScreen(
                 }
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Minimum payout: 50.00 BDT • Total withdrawn: ৳${"%.2f".format(uiState.stats.totalWithdrawnBdt)}",
+                    text = "Points: ${uiState.stats.points} PTS (100 PTS = ৳1 server points) • Minimum payout: 50.00 BDT • Total withdrawn: ৳${"%.2f".format(uiState.stats.totalWithdrawnBdt)}",
                     style = MaterialTheme.typography.bodyMedium,
                     color = appColors.textSecondary,
                 )

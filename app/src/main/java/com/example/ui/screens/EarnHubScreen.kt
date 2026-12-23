@@ -169,6 +169,25 @@ fun EarnHubScreen(
 
         BannerAd(modifier = Modifier.fillMaxWidth())
 
+        // Earning paths for everyone (sustainable, ad-revenue tied)
+        CyberGlassCard(Modifier.fillMaxWidth(), glowAccent = CyberEmerald) {
+            SectionTitle(t("সবাই আয় করতে পারবে — কিভাবে", "Everyone can earn — how"), colors.textPrimary)
+            Text(t(
+                "• ভিডিও অ্যাড: সম্পূর্ণ দেখলে ৳১ + ১০ PTS (দিনে সর্বোচ্চ ২০ বার)\n" +
+                "• সার্ভার টাস্ক: টাস্ক অনুযায়ী BDT + PTS\n" +
+                "• কুইজ/টাইপিং/মাইক্রো: প্র্যাকটিস পয়েন্ট ও দক্ষতা\n" +
+                "• ১০০ PTS = ৳১ (সার্ভার পয়েন্ট)\n" +
+                "• উত্তোলন: bKash/Nagad, সর্বনিম্ন ৳৫০, Pending → Approved/Rejected\n" +
+                "আয় অ্যাড fill ও ব্যবহারকারীর ওপর নির্ভর করে — কোনো গ্যারান্টি নেই।",
+                "• Video ad: full watch = ৳1 + 10 PTS (max 20/day)\n" +
+                "• Server tasks: BDT + PTS per task\n" +
+                "• Quiz/typing/micro: practice points & skill\n" +
+                "• 100 PTS = ৳1 (server points)\n" +
+                "• Withdraw: bKash/Nagad, min ৳50, Pending → Approved/Rejected\n" +
+                "Income depends on ad fill & users — no guarantee."),
+                color = colors.textSecondary, fontSize = 12.sp)
+        }
+
         notice?.let {
             Text(it, color = CyberEmerald, fontSize = 13.sp,
                 modifier = Modifier.testTag("earn_notice"))
